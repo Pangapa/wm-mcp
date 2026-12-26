@@ -1,0 +1,304 @@
+{
+  "tools": [
+    {
+      "description": "List of screens (outputs): id, x, y, width, height, active.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      },
+      "name": "wm_screens"
+    },
+    {
+      "description": "List of windows on the desktop: id, app_id, title, global geometry (x,y,width,height), screen, focused, floating. Window ids for other tools come from here.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "screen": {
+            "description": "optional screen filter (output name, e.g. HDMI-A-1)",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "wm_windows"
+    },
+    {
+      "description": "Give keyboard focus to the window with the given id.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "window id from wm_windows",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "name": "wm_focus"
+    },
+    {
+      "description": "Launch an application without a shell (Command::new, never bash) in the Wayland session. Returns the pid and the first window, if it came up in time (up to 3 s).",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "args": {
+            "description": "program arguments (list)",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "program": {
+            "description": "program name or path, e.g. firefox",
+            "type": "string"
+          },
+          "screen": {
+            "description": "which screen to move the window to (output name from wm_screens)",
+            "type": "string"
+          }
+        },
+        "required": [
+          "program"
+        ],
+        "type": "object"
+      },
+      "name": "wm_launch"
+    },
+    {
+      "description": "Place a window: move it to a screen (output name from wm_screens), enable/disable floating, set position (x,y global in px) and size (width,height in px). Position and size only for a floating window (tiles are laid out by sway).",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "floating": {
+            "description": "true = floating, false = tiled",
+            "type": "boolean"
+          },
+          "height": {
+            "description": "height in px (floating only)",
+            "type": "integer"
+          },
+          "id": {
+            "description": "window id from wm_windows (omit = the focused window)",
+            "type": "integer"
+          },
+          "screen": {
+            "description": "output name, e.g. HEADLESS-1",
+            "type": "string"
+          },
+          "width": {
+            "description": "width in px (floating only)",
+            "type": "integer"
+          },
+          "x": {
+            "description": "top-left corner, global (floating only)",
+            "type": "integer"
+          },
+          "y": {
+            "description": "top edge, global (floating only)",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "name": "wm_place"
+    },
+    {
+      "description": "Pointer movement (Bezier + jitter, like a human) to the point (x,y) relative to the window — sway cursor move in steps.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "window id from wm_windows (omit = the focused window)",
+            "type": "integer"
+          },
+          "time_ms": {
+            "description": "movement time in ms (default ~300-900 ms)",
+            "type": "integer"
+          },
+          "x": {
+            "description": "relative to the window (0 = left edge)",
+            "type": "integer"
+          },
+          "y": {
+            "description": "relative to the window (0 = top edge)",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "x",
+          "y"
+        ],
+        "type": "object"
+      },
+      "name": "wm_move"
+    },
+    {
+      "description": "Click at (x,y) relative to the window: human-like movement first, then the sway button (press/release; clicks=2 = double click, 80 ms gap).",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "button": {
+            "description": "1 left (default), 2 middle, 3 right",
+            "type": "integer"
+          },
+          "clicks": {
+            "description": "1 (default), 2 double, 3 triple",
+            "type": "integer"
+          },
+          "id": {
+            "description": "window id from wm_windows (omit = the focused window)",
+            "type": "integer"
+          },
+          "x": {
+            "type": "integer"
+          },
+          "y": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "x",
+          "y"
+        ],
+        "type": "object"
+      },
+      "name": "wm_click"
+    },
+    {
+      "description": "Wheel scroll at (x,y) relative to the window — wlrctl pointer scroll (up/down/left/right).",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "description": "1-50 (default 3)",
+            "type": "integer"
+          },
+          "direction": {
+            "enum": [
+              "up",
+              "down",
+              "left",
+              "right"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "description": "window id from wm_windows (omit = the focused window)",
+            "type": "integer"
+          },
+          "x": {
+            "type": "integer"
+          },
+          "y": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "direction"
+        ],
+        "type": "object"
+      },
+      "name": "wm_scroll"
+    },
+    {
+      "description": "Type text into the focused window (wtype — sway's Wayland virtual keyboard, unicode characters).",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "type": "object"
+      },
+      "name": "wm_type"
+    },
+    {
+      "description": "Press a key or a combination (e.g. Return, ctrl+l, alt+Tab, super+r) — wtype, the Wayland virtual keyboard.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "type": "object"
+      },
+      "name": "wm_key"
+    },
+    {
+      "description": "Screenshot of one window to PNG (grim -g window geometry). No id = the focused window.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "window id from wm_windows (omit = the focused window)",
+            "type": "integer"
+          },
+          "path": {
+            "description": "PNG path (default /tmp/wm_<id>.png)",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "wm_screenshot"
+    },
+    {
+      "description": "OCR of one window (tesseract, pol+eng): text lines with x,y,width,height,conf — relative to the window. No id = the focused window (takes a screenshot if the file is missing). With region and scale it crops and enlarges before OCR (small button text, cookie consents: region=bottom bar, scale=3, psm=6) — coordinates come back relative to the window.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "window id from wm_windows (omit = the focused window)",
+            "type": "integer"
+          },
+          "path": {
+            "description": "an existing PNG (instead of taking a screenshot)",
+            "type": "string"
+          },
+          "psm": {
+            "description": "tesseract Page Segmentation Mode 0–13 (default 3; 6 = one block — buttons of X11 dialogs, 11 = sparse text)",
+            "type": "integer"
+          },
+          "region": {
+            "description": "crop of the window for OCR: \"x,y,w,h\" (relative to the window; the rest of the window is skipped). E.g. the bottom consent bar: \"0,560,1366,208\"",
+            "type": "string"
+          },
+          "scale": {
+            "description": "crop upscale 1–4 (default 1). Small text (buttons, consents) reads well at 2–3; without region it scales the whole window",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "name": "wm_ocr"
+    },
+    {
+      "description": "Click map: known page windows (cookie consents, Firefox popups) — pattern, situation, words (OCR phrases), often (how often it shows up: once per profile, disabled in user.js, only after a restart…), click, where, after. Without query = all entries; with query = matching ones (domain, phrase). The same entries are appended by the server as `hint` to wm_windows and wm_ocr results when the window title or OCR lines match.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "description": "phrase: domain (example.org, news), a word from the panel (cookies, translate) — without = all entries",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "wm_map"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+[package]
+name = "wm_mcp"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+description = "A light window manager for AI agents: sway (Wayland) + MCP server (windows, mouse, keyboard, window OCR)"
+license = "MIT"
+repository = "https://github.com/<account>/wm-mcp"
+readme = "README.md"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+opt-level = 2

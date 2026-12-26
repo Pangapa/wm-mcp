@@ -1,0 +1,44 @@
+# wm_mcp action DSL — one line = one action (docs/PROTOCOL.md §2)
+# a comment and an empty line are allowed; coordinates are relative to the window
+
+screens
+windows
+windows HDMI-A-1
+windows HEADLESS-1
+focus 12
+
+# a window as a work tool: screen, floating/tiled, position (global),
+# size (floating only); x and y together, width and height together
+place 12 screen=HEADLESS-1
+place 12 floating=on x=1500 y=100 width=700 height=800
+place 12 floating=off
+
+# launching an application — one way, through MCP/DSL, not through bash;
+# screen=NAME moves the window to the chosen output (checked before start)
+launch firefox
+launch firefox -private-window https://example.com
+launch screen=HEADLESS-1 kitty
+launch screen=HEADLESS-1 xmessage -buttons OK:0 "Example session"
+
+# mouse and keyboard (stage 3 — sway cursor + wtype; scroll through wlrctl)
+move 12 340 210
+move 12 340 210 700
+click 12 340 210
+click 12 340 210 3
+click 12 340 210 1 2
+scroll 12 340 210 down 5
+scroll 12 340 210 up 10
+type "hello world"
+key ctrl+l
+
+# seeing the window (stage 2 — grim + tesseract)
+screenshot 12
+screenshot 12 /tmp/firefox.png
+ocr 12
+ocr - /tmp/firefox.png
+ocr 12 - 6
+ocr 12 - 6 region=0,560,1366,208 scale=3
+
+# click map: known page dialogs (all entries, or matching a query)
+map
+map cookies
